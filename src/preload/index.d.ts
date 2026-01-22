@@ -52,6 +52,8 @@ interface CustomAPI {
     setDefault: (modelId: string) => Promise<void>
     setApiKey: (provider: string, apiKey: string) => Promise<void>
     getApiKey: (provider: string) => Promise<string | null>
+    getOpenRouterBaseUrl: () => Promise<string>
+    setOpenRouterBaseUrl: (url: string) => Promise<void>
   }
   workspace: {
     get: (threadId?: string) => Promise<string | null>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { createDeepAgent } from "deepagents"
 import { getDefaultModel } from "../ipc/models"
-import { getApiKey, getThreadCheckpointPath } from "../storage"
+import { getApiKey, getThreadCheckpointPath, getOpenRouterBaseUrl } from "../storage"
 import { ChatAnthropic } from "@langchain/anthropic"
 import { ChatOpenAI } from "@langchain/openai"
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai"
@@ -90,6 +90,29 @@ function getModelInstance(
     return new ChatOpenAI({
       model,
       openAIApiKey: apiKey
+    })
+
+  } else if (model.includes("openrouter")) {
+    const apiKey = getApiKey("openrouter")
+    console.log("[Runtime] OpenRouter API key present:", !!apiKey)
+    if (!apiKey) {
+      throw new Error("OpenRouter API key not configured")
+    }
+
+    // Strip the "openrouter/" prefix from the model ID to get the actual model name
+    // e.g., "openrouter/anthropic/claude-sonnet-4.5" -> "anthropic/claude-sonnet-4.5"
+    const actualModelName = model.replace(/^openrouter\//, "")
+    console.log("[Runtime] OpenRouter actual model name:", actualModelName)
+
+    const baseURL = getOpenRouterBaseUrl()
+    console.log("[Runtime] OpenRouter base URL:", baseURL)
+
+    return new ChatOpenAI({
+      modelName: actualModelName,
+      apiKey: apiKey,
+      configuration: {
+        baseURL,
+      }
     })
   } else if (model.startsWith("gemini")) {
     const apiKey = getApiKey("google")

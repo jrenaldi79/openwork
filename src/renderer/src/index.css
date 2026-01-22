@@ -386,12 +386,24 @@
 }
 
 .app-badge-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--primary);
   line-height: 1;
+}
+
+.app-badge-brand {
+  color: #00a3e0; /* Life360 brand color */
+}
+
+.app-badge-separator {
+  opacity: 0.4;
+  font-weight: 300;
 }
 
 .app-badge-version {

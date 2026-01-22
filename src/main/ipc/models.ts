@@ -11,7 +11,15 @@ import type {
   WorkspaceFileParams
 } from "../types"
 import { startWatching, stopWatching } from "../services/workspace-watcher"
-import { getOpenworkDir, getApiKey, setApiKey, deleteApiKey, hasApiKey } from "../storage"
+import {
+  getOpenworkDir,
+  getApiKey,
+  setApiKey,
+  deleteApiKey,
+  hasApiKey,
+  getOpenRouterBaseUrl,
+  setOpenRouterBaseUrl
+} from "../storage"
 
 // Store for non-sensitive settings only (no encryption needed)
 const store = new Store({
@@ -23,7 +31,8 @@ const store = new Store({
 const PROVIDERS: Omit<Provider, "hasApiKey">[] = [
   { id: "anthropic", name: "Anthropic" },
   { id: "openai", name: "OpenAI" },
-  { id: "google", name: "Google" }
+  { id: "google", name: "Google" },
+  { id: "openrouter", name: "OpenRouter" }
 ]
 
 // Available models configuration (updated Jan 2026)
@@ -194,6 +203,158 @@ const AVAILABLE_MODELS: ModelConfig[] = [
     description: "Lightning-fast with balance of intelligence and latency",
     available: true
   },
+  // OpenRouter - Anthropic Claude 4.5 series (latest)
+  {
+    id: "openrouter/anthropic/claude-opus-4.5",
+    name: "OR Claude Opus 4.5",
+    provider: "openrouter",
+    model: "anthropic/claude-opus-4.5",
+    description: "Frontier reasoning model for complex tasks via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/anthropic/claude-sonnet-4.5",
+    name: "OR Claude Sonnet 4.5",
+    provider: "openrouter",
+    model: "anthropic/claude-sonnet-4.5",
+    description: "Best balance of intelligence and speed via OpenRouter",
+    available: true
+  },
+  // OpenRouter - Anthropic Claude 4 series
+  {
+    id: "openrouter/anthropic/claude-sonnet-4",
+    name: "OR Claude Sonnet 4",
+    provider: "openrouter",
+    model: "anthropic/claude-sonnet-4",
+    description: "Claude Sonnet 4 via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/anthropic/claude-3.5-sonnet",
+    name: "OR Claude 3.5 Sonnet",
+    provider: "openrouter",
+    model: "anthropic/claude-3.5-sonnet",
+    description: "Claude 3.5 Sonnet via OpenRouter",
+    available: true
+  },
+  // OpenRouter - OpenAI GPT-5 series (latest)
+  {
+    id: "openrouter/openai/gpt-5.2",
+    name: "OR GPT-5.2",
+    provider: "openrouter",
+    model: "openai/gpt-5.2",
+    description: "Latest GPT-5.2 with agentic capabilities via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/gpt-5.1",
+    name: "OR GPT-5.1",
+    provider: "openrouter",
+    model: "openai/gpt-5.1",
+    description: "GPT-5.1 with adaptive reasoning via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/gpt-5",
+    name: "OR GPT-5",
+    provider: "openrouter",
+    model: "openai/gpt-5",
+    description: "GPT-5 flagship model via OpenRouter",
+    available: true
+  },
+  // OpenRouter - OpenAI reasoning models
+  {
+    id: "openrouter/openai/o4-mini",
+    name: "OR o4 Mini",
+    provider: "openrouter",
+    model: "openai/o4-mini",
+    description: "Fast reasoning model via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/o3",
+    name: "OR o3",
+    provider: "openrouter",
+    model: "openai/o3",
+    description: "Advanced reasoning model via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/o3-mini",
+    name: "OR o3 Mini",
+    provider: "openrouter",
+    model: "openai/o3-mini",
+    description: "Cost-effective reasoning via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/o1",
+    name: "OR o1",
+    provider: "openrouter",
+    model: "openai/o1",
+    description: "o1 reasoning model via OpenRouter",
+    available: true
+  },
+  // OpenRouter - OpenAI GPT-4 series
+  {
+    id: "openrouter/openai/gpt-4o",
+    name: "OR GPT-4o",
+    provider: "openrouter",
+    model: "openai/gpt-4o",
+    description: "GPT-4o via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/openai/gpt-4o-mini",
+    name: "OR GPT-4o Mini",
+    provider: "openrouter",
+    model: "openai/gpt-4o-mini",
+    description: "GPT-4o Mini via OpenRouter",
+    available: true
+  },
+  // OpenRouter - Google Gemini 3 series (latest)
+  {
+    id: "openrouter/google/gemini-3-pro-preview",
+    name: "OR Gemini 3 Pro",
+    provider: "openrouter",
+    model: "google/gemini-3-pro-preview",
+    description: "Flagship frontier model for reasoning via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/google/gemini-3-flash-preview",
+    name: "OR Gemini 3 Flash",
+    provider: "openrouter",
+    model: "google/gemini-3-flash-preview",
+    description: "High-speed thinking model via OpenRouter",
+    available: true
+  },
+  // OpenRouter - Google Gemini 2.5 series
+  {
+    id: "openrouter/google/gemini-2.5-pro-preview",
+    name: "OR Gemini 2.5 Pro",
+    provider: "openrouter",
+    model: "google/gemini-2.5-pro-preview",
+    description: "Gemini 2.5 Pro via OpenRouter",
+    available: true
+  },
+  {
+    id: "openrouter/google/gemini-2.5-flash-preview",
+    name: "OR Gemini 2.5 Flash",
+    provider: "openrouter",
+    model: "google/gemini-2.5-flash-preview",
+    description: "Gemini 2.5 Flash via OpenRouter",
+    available: true
+  },
+  // OpenRouter - Google Gemini 2.0 series
+  {
+    id: "openrouter/google/gemini-2.0-flash",
+    name: "OR Gemini 2.0 Flash",
+    provider: "openrouter",
+    model: "google/gemini-2.0-flash",
+    description: "Gemini 2.0 Flash via OpenRouter",
+    available: true
+  },
   {
     id: "gemini-2.5-flash-lite",
     name: "Gemini 2.5 Flash Lite",
@@ -237,6 +398,16 @@ export function registerModelHandlers(ipcMain: IpcMain): void {
   // Delete API key for a provider
   ipcMain.handle("models:deleteApiKey", async (_event, provider: string) => {
     deleteApiKey(provider)
+  })
+
+  // Get OpenRouter base URL
+  ipcMain.handle("models:getOpenRouterBaseUrl", async () => {
+    return getOpenRouterBaseUrl()
+  })
+
+  // Set OpenRouter base URL
+  ipcMain.handle("models:setOpenRouterBaseUrl", async (_event, url: string) => {
+    setOpenRouterBaseUrl(url)
   })
 
   // List providers with their API key status

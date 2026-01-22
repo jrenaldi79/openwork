@@ -21,8 +21,11 @@ interface ApiKeyDialogProps {
 const PROVIDER_INFO: Record<string, { placeholder: string; envVar: string }> = {
   anthropic: { placeholder: "sk-ant-...", envVar: "ANTHROPIC_API_KEY" },
   openai: { placeholder: "sk-...", envVar: "OPENAI_API_KEY" },
-  google: { placeholder: "AIza...", envVar: "GOOGLE_API_KEY" }
+  google: { placeholder: "AIza...", envVar: "GOOGLE_API_KEY" },
+  openrouter: { placeholder: "sk-or-...", envVar: "OPENROUTER_API_KEY" }
 }
+
+const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 export function ApiKeyDialog({
   open,
@@ -34,6 +37,7 @@ export function ApiKeyDialog({
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [hasExistingKey, setHasExistingKey] = useState(false)
+  const [baseUrl, setBaseUrl] = useState("")
 
   const { setApiKey: saveApiKey, deleteApiKey } = useAppStore()
 
@@ -43,6 +47,15 @@ export function ApiKeyDialog({
       setHasExistingKey(provider.hasApiKey)
       setApiKey("")
       setShowKey(false)
+
+      // Load base URL for OpenRouter
+      if (provider.id === "openrouter") {
+        window.api.models.getOpenRouterBaseUrl().then((url) => {
+          setBaseUrl(url || DEFAULT_OPENROUTER_BASE_URL)
+        })
+      } else {
+        setBaseUrl("")
+      }
     }
   }, [open, provider])
 
@@ -58,6 +71,13 @@ export function ApiKeyDialog({
     setSaving(true)
     try {
       await saveApiKey(provider.id, apiKey.trim())
+
+      // Save base URL for OpenRouter
+      if (provider.id === "openrouter" && baseUrl) {
+        await window.api.models.setOpenRouterBaseUrl(baseUrl.trim())
+        console.log("[ApiKeyDialog] OpenRouter base URL saved:", baseUrl)
+      }
+
       console.log("[ApiKeyDialog] API key saved successfully")
       onOpenChange(false)
     } catch (e) {
@@ -117,6 +137,22 @@ export function ApiKeyDialog({
               Environment variable: <code className="text-foreground">{info.envVar}</code>
             </p>
           </div>
+
+          {/* Base URL input for OpenRouter */}
+          {provider.id === "openrouter" && (
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Base URL</label>
+              <Input
+                type="text"
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                placeholder={DEFAULT_OPENROUTER_BASE_URL}
+              />
+              <p className="text-xs text-muted-foreground">
+                Default: <code className="text-foreground">{DEFAULT_OPENROUTER_BASE_URL}</code>
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-between">

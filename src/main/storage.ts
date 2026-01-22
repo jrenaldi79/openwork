@@ -11,6 +11,7 @@ const ENV_VAR_NAMES: Record<ProviderId, string> = {
   anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
   google: "GOOGLE_API_KEY",
+  openrouter: "OPENROUTER_API_KEY",
   ollama: "" // Ollama doesn't require an API key
 }
 
@@ -121,4 +122,38 @@ export function deleteApiKey(provider: string): void {
 
 export function hasApiKey(provider: string): boolean {
   return !!getApiKey(provider)
+}
+
+// OpenRouter base URL management
+const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+const OPENROUTER_BASE_URL_KEY = "OPENROUTER_BASE_URL"
+
+export function getOpenRouterBaseUrl(): string {
+  // Check .env file first
+  const env = parseEnvFile()
+  if (env[OPENROUTER_BASE_URL_KEY]) return env[OPENROUTER_BASE_URL_KEY]
+
+  // Fall back to process environment
+  if (process.env[OPENROUTER_BASE_URL_KEY]) return process.env[OPENROUTER_BASE_URL_KEY]
+
+  // Default
+  return DEFAULT_OPENROUTER_BASE_URL
+}
+
+export function setOpenRouterBaseUrl(url: string): void {
+  const env = parseEnvFile()
+  if (url && url !== DEFAULT_OPENROUTER_BASE_URL) {
+    env[OPENROUTER_BASE_URL_KEY] = url
+  } else {
+    // If it's empty or the default, remove it from the file
+    delete env[OPENROUTER_BASE_URL_KEY]
+  }
+  writeEnvFile(env)
+
+  // Also set in process.env for current session
+  if (url) {
+    process.env[OPENROUTER_BASE_URL_KEY] = url
+  } else {
+    delete process.env[OPENROUTER_BASE_URL_KEY]
+  }
 }

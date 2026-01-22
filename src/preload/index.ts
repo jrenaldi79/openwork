@@ -148,6 +148,12 @@ const api = {
     },
     deleteApiKey: (provider: string): Promise<void> => {
       return ipcRenderer.invoke("models:deleteApiKey", provider)
+    },
+    getOpenRouterBaseUrl: (): Promise<string> => {
+      return ipcRenderer.invoke("models:getOpenRouterBaseUrl")
+    },
+    setOpenRouterBaseUrl: (url: string): Promise<void> => {
+      return ipcRenderer.invoke("models:setOpenRouterBaseUrl", url)
     }
   },
   workspace: {

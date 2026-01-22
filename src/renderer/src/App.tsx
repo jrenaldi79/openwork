@@ -133,7 +133,11 @@ function App(): React.JSX.Element {
             transformOrigin: "top left"
           }}
         >
-          <span className="app-badge-name">OPENWORK</span>
+          <span className="app-badge-name">
+            <span className="app-badge-brand">Life360</span>
+            <span className="app-badge-separator">|</span>
+            <span>OPENWORK</span>
+          </span>
           <span className="app-badge-version">{__APP_VERSION__}</span>
         </div>
 
